@@ -1,46 +1,138 @@
 ---
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { getWork } from '../lib/work';
+import { getWork, hasCaseStudy } from '../lib/work';
+import shuttersPhoto from '../assets/hero-shutters.webp';
+import housePhoto from '../assets/hero-house.jpg';
 
+// Hero photograph. Two candidates; flip HERO to switch.
+//   crop:     'none' shows the whole frame; 'low' shows a portrait whole on
+//             phones and crops it to 4:3 toward the bottom on wider screens
+//   showName: set "Phil Cifone" on the photo (it needs a pale patch at the top)
+//   overlay:  lay the headline and subhead on the photo's dark lower part,
+//             instead of under the photo
+const heroes = {
+	shutters: {
+		src: shuttersPhoto,
+		alt: 'Film photograph in violet tones: closed roll-up shutters under a pale brick wall, two white columns, and a long shadow across the empty street.',
+		crop: 'none',
+		showName: true,
+		overlay: false,
+	},
+	house: {
+		src: housePhoto,
+		alt: 'Film photograph at dusk: a lit two-storey brick house under a violet sky crossed by power lines, a dark tree on one side and an empty street in front.',
+		crop: 'low',
+		showName: false,
+		overlay: true,
+	},
+} as const;
+const HERO: keyof typeof heroes = 'house';
+const hero = heroes[HERO];
+
+// Home carousels: featured entries split by category, plus a tab of every
+// entry with a case study.
 const featured = await getWork({ featuredOnly: true });
+const all = await getWork();
+const categories = [
+	{ id: 'websites', label: 'Websites', entries: featured.filter((e) => e.data.category === 'website') },
+	{ id: 'projects', label: 'Projects', entries: featured.filter((e) => e.data.category === 'project') },
+	// Every write-up, featured or not (SM Studios lives only here).
+	{ id: 'case-studies', label: 'Case studies', entries: all.filter(hasCaseStudy) },
+].filter((c) => c.entries.length > 0);
 
 // Fixed-scope services. No prices on the page.
 const services = [
 	{
-		title: 'Digital Archive Survey & Disaster-Recovery Preparedness Assessment',
-		body: 'An inventory of digital assets, domain names, current hardware, and an overview of your local network. I’ll review your needs, assess risks, and deliver a plan.',
+		title: 'Digital Archive Survey — Thinking About the Unthinkable',
+		body: 'We discuss your workflow needs, review the current state of your digital inventory (your existing content and its backups, and any registered domain names), and audit your current hardware and software. In the event of a catastrophe, whether it be a natural disaster or cyberattack, you don’t want to worry about your digital or physical inventory.',
 	},
 	{
-		title: 'Digital archive setup',
-		body: 'I lay the groundwork by prioritizing the archiving of time-tested legacy file formats on cutting-edge file systems, so you can digitize your prints, negatives and ephemera from the start the right way. I’ll recommend hardware and help configure your systems and backups, work with you on developing a digital archive structure based on your existing workflow, develop custom tooling based on your needs, and leave you with a handy reference guide for site-wide application and onboarding of new employees.',
+		title: 'Digital Archive System Implementation',
+		body: 'The modern workflow demands both time-tested and cutting-edge tools, and my job is to provide balance. When time-tested all of a sudden becomes ancient practice, and when cutting-edge fails, I help make upgrading or falling back seamless, so you can continue preserving a legacy. We develop a digital archive based around your pre-existing workflow, and I build custom tooling to fit it. To prevent a single point of failure, I leave you with detailed documentation.',
 	},
 	{
-		title: 'Portfolio & archive websites',
-		body: 'Fast, static sites owned by the artist. No subscriptions, no platform lock-in. Support when you need it.',
+		title: 'Portfolio & Archive Websites',
+		body: 'This is where we get to have the most fun. Showcasing all the hard work you or your team do, on a self-hosted, fast, static site owned by you, managed by me. No more web-builder constraints; whatever you can imagine is what I create. Whether it’s a public-facing portfolio on the World Wide Web, or an internal content management system for employees’ eyes only, my goal for you is no subscriptions and no platform lock-in. I think we’re all tired of it.',
+	},
+];
+
+// Drawn from the rest of the site: services, case studies, /notes and the
+// tech. docs. Two columns, so keep the lists roughly the same length.
+const skills = [
+	{
+		heading: 'Archives & photography',
+		items: [
+			'Digital asset management',
+			'Archive structure & cataloguing',
+			'Film, print & ephemera digitization',
+			'Preservation file formats',
+			'Disaster-recovery planning',
+			'Large-scale cloud migration',
+			'Film & digital photography',
+		],
+	},
+	{
+		heading: 'Systems & web',
+		items: [
+			'Linux system administration',
+			'ZFS storage & snapshots',
+			'3-2-1 backups & restore testing',
+			'Self-hosting: LXC, nginx, Cloudflare Tunnel',
+			'Domains, DNS & SSL',
+			'Static sites: Astro & Hugo',
+			'Custom tooling & monitoring',
+		],
 	},
 ];
 ---
 
 <BaseLayout>
-	<section class="intro" aria-labelledby="intro-heading">
-		<h1 id="intro-heading">Photographer &amp; digital archivist.</h1>
-		<p class="positioning">
-			My mission is to bring real living-archive experience, open-source and custom tooling, and a
-			passion for preservation together for artists’ studios and small cultural organizations. To
-			create and develop systems and tools that work for their employees today and into the future,
-			when today’s work becomes the archive, so it can withstand turbulent technological change.
-		</p>
+	<!-- Hero: the photograph runs edge to edge on phones. The headline and
+	     subhead sit either on the photo (overlay) or under it. "Phil Cifone" can
+	     sit on the photo; it repeats the site title in the header, so screen
+	     readers skip it. -->
+	<section class="hero" aria-labelledby="intro-heading">
+		<div class:list={['hero-frame', `crop-${hero.crop}`, { overlay: hero.overlay }]}>
+			<Picture
+				src={hero.src}
+				alt={hero.alt}
+				formats={['avif']}
+				fallbackFormat="webp"
+				widths={[480, 800, 1200, 1600]}
+				sizes="(min-width: 64rem) 60rem, 100vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+			{hero.showName && <p class="hero-name" aria-hidden="true">Phil Cifone</p>}
+			<div class="hero-copy">
+				<h1 id="intro-heading">Photographer &amp; Digital Archivist.</h1>
+				<p class="subhead">Archive systems for artists’ studios and small cultural organizations.</p>
+			</div>
+		</div>
 	</section>
 
 	<section aria-labelledby="services-heading">
 		<h2 id="services-heading" class="section-label mono">Services</h2>
+		<div class="positioning">
+			<p>
+				My mission is to bring real living-archive experience, open-source and custom tooling, and
+				a passion for preservation together for artists’ studios and small cultural organizations.
+			</p>
+			<p>
+				I create and develop systems and tools that work for people today and into the future, when
+				today’s work becomes the archive, so we can withstand turbulent technological change.
+			</p>
+		</div>
 		<ol class="services" role="list">
 			{
 				services.map(({ title, body }, i) => (
 					<li>
-						<span class="mono num">{String(i + 1).padStart(2, '0')}</span>
-						<h3>{title}</h3>
+						<div class="service-head">
+							<span class="mono num">{String(i + 1).padStart(2, '0')}</span>
+							<h3>{title}</h3>
+						</div>
 						<p>{body}</p>
 					</li>
 				))
@@ -48,24 +140,64 @@ const services = [
 		</ol>
 	</section>
 
-	<section aria-labelledby="work-heading">
+	<!-- Work: one carousel per category. The switcher is a plain radio group, so
+	     it works with no JavaScript; CSS shows the panel whose radio is checked. -->
+	<section class="work" aria-labelledby="work-heading">
 		<h2 id="work-heading" class="section-label mono">Selected work</h2>
-		<ol class="contact-sheet featured" role="list">
+		<fieldset class="switcher mono">
+			<legend class="visually-hidden">Show</legend>
 			{
-				featured.map((entry) => (
-					<li>
-						<WorkCard entry={entry} sizes="(min-width: 66rem) 31rem, (min-width: 40rem) 50vw, 100vw" />
-					</li>
+				categories.map((c, i) => (
+					<>
+						<input type="radio" name="work-category" id={`cat-${c.id}`} value={c.id} checked={i === 0} />
+						<label for={`cat-${c.id}`}>
+							{c.label} <span class="count">{String(c.entries.length).padStart(2, '0')}</span>
+						</label>
+					</>
 				))
 			}
-		</ol>
+		</fieldset>
+		{
+			categories.map((c) => (
+				<div class:list={['panel', `panel-${c.id}`]}>
+					<ol class="carousel" role="list" aria-label={c.label}>
+						{c.entries.map((entry) => (
+							<li>
+								<WorkCard
+									entry={entry}
+									sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 46vw, 82vw"
+								/>
+							</li>
+						))}
+					</ol>
+				</div>
+			))
+		}
 		<p class="more mono"><a href="/work/">All work →</a></p>
+	</section>
+
+	<section aria-labelledby="skills-heading">
+		<h2 id="skills-heading" class="section-label mono">Skills</h2>
+		<div class="skills">
+			{
+				skills.map(({ heading, items }) => (
+					<div>
+						<h3 class="mono">{heading}</h3>
+						<ul role="list">
+							{items.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
 	</section>
 
 	<section aria-labelledby="contact-heading">
 		<h2 id="contact-heading" class="section-label mono">Contact</h2>
 		<p>
-			If you have an archive, a collection or a website that needs looking after or creating,
+			If you have an archive, a collection, or a website that needs care or building,
 			write to <a href="mailto:phil@philcifone.com">phil@philcifone.com</a>.
 		</p>
 	</section>
@@ -75,11 +207,111 @@ const services = [
 	section + section {
 		margin-top: var(--space-6);
 	}
-	.positioning {
-		margin-top: var(--space-3);
-		font-size: var(--step-1);
+
+	/* ---------- Hero ----------
+	   Anything that lies on the photo shares its grid cell (1 / 1). The name is
+	   sized in container units (cqi = 1% of the frame's width), so it scales
+	   with the photo and stays on the pale wall at every width. */
+	.hero-frame {
+		display: grid;
+		container-type: inline-size;
 	}
-	/* Small monospace labels above each section, with a hairline rule. */
+	.hero-frame > :global(picture),
+	.hero-name {
+		grid-area: 1 / 1;
+	}
+	.hero-frame :global(img) {
+		width: 100%;
+	}
+	/* A portrait: whole on phones; on wider screens a 4:3 crop that keeps the
+	   house and gives the empty street below it room for the copy. */
+	@media (min-width: 40rem) {
+		.crop-low :global(img) {
+			aspect-ratio: 4 / 3;
+			object-fit: cover;
+			object-position: 50% 68%;
+		}
+	}
+
+	/* Phones: edge to edge. The negative margins cancel the page gutter and the
+	   gap under the header. */
+	@media (max-width: 39.99rem) {
+		.hero-frame {
+			margin-inline: calc(-1 * var(--gutter));
+			margin-top: calc(-1 * var(--space-5));
+		}
+	}
+
+	.hero-name {
+		align-self: start;
+		padding: 4cqi 5cqi 0;
+		font-size: 9cqi;
+		line-height: 1;
+		/* Fixed ink in both themes: the wall is pale either way. A soft shadow
+		   lifts it off the brick. */
+		color: #1d2021;
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+	}
+	@media (min-width: 40rem) {
+		.hero-name {
+			padding: 3.5cqi 4cqi 0;
+			font-size: 6.5cqi;
+		}
+	}
+
+	/* Copy under the photo (no overlay). On phones the frame bleeds to the
+	   screen edges, so the copy brings the page gutter back. */
+	.hero-copy {
+		padding-top: var(--space-4);
+	}
+	@media (max-width: 39.99rem) {
+		.hero-copy {
+			padding-inline: var(--gutter);
+		}
+	}
+	.subhead {
+		margin-top: var(--space-2);
+		font-size: var(--step-2);
+		line-height: 1.3;
+		color: var(--muted);
+		text-wrap: balance;
+	}
+
+	/* Copy on the photo: pinned to the bottom, light type over a gradient that
+	   darkens the street just enough for contrast. Fixed colours, not theme
+	   tokens, because the photo is the same in both themes. */
+	.overlay .hero-copy {
+		grid-area: 1 / 1;
+		align-self: end;
+		padding: 24cqi 5cqi 6cqi;
+		background: linear-gradient(to bottom, rgb(29 32 33 / 0), rgb(29 32 33 / 0.6));
+	}
+	.overlay h1 {
+		color: #fbf1c7; /* gruvbox light0 */
+		text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+	}
+	.overlay .subhead {
+		color: #d5c4a1; /* gruvbox light2 */
+		text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+	}
+	/* Phones: the street is only the bottom third of the frame, so the subhead
+	   steps down a size to keep the block below the house. */
+	@media (max-width: 39.99rem) {
+		.overlay .hero-copy {
+			padding-bottom: 5cqi;
+		}
+		.overlay .subhead {
+			font-size: var(--step-1);
+			line-height: 1.35;
+		}
+	}
+	@media (min-width: 40rem) {
+		.overlay .hero-copy {
+			padding: 16cqi 4cqi 4cqi;
+		}
+	}
+
+	/* ---------- Section labels ---------- */
 	.section-label {
 		font-size: var(--step--1);
 		text-transform: uppercase;
@@ -89,29 +321,208 @@ const services = [
 		padding-bottom: var(--space-1);
 		margin-bottom: var(--space-4);
 	}
-	.services {
+
+	/* ---------- Services ---------- */
+	/* The mission statement: two quiet columns of body text on wide screens. */
+	.positioning {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-		gap: var(--space-4);
+		gap: var(--space-3) var(--space-5);
+		margin-bottom: var(--space-5);
+		color: var(--muted);
+	}
+	@media (min-width: 48rem) {
+		.positioning {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.services {
 		padding: 0;
 		list-style: none;
+		/* The slide-in starts a few rem off to the side; don't let that
+		   widen the page. */
+		overflow-x: clip;
 	}
 	.services li {
 		display: grid;
-		gap: var(--space-2);
+		gap: var(--space-2) var(--space-5);
+		padding-block: var(--space-4);
+		border-top: var(--hairline);
+	}
+	.services li:last-child {
+		border-bottom: var(--hairline);
+	}
+	.service-head {
+		display: grid;
+		gap: var(--space-1);
 		align-content: start;
 	}
 	.num {
 		color: var(--accent);
 	}
-	/* Featured work runs two by two on wide screens, so four cards never
-	   leave one alone on a second row of three. */
+	/* Wide screens: title on the left, text on the right. */
+	@media (min-width: 48rem) {
+		.services li {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		}
+	}
+
+	/* Each service slides in as it scrolls into view, odd ones from the left and
+	   even ones from the right. Pure CSS (scroll-driven animations), and only
+	   where the browser supports it and the reader hasn't asked for less motion.
+	   Elsewhere the rows simply sit still. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.services li {
+				animation: slide-in-left linear both;
+				animation-timeline: view();
+				animation-range: entry 10% cover 30%;
+			}
+			.services li:nth-child(even) {
+				animation-name: slide-in-right;
+			}
+		}
+	}
+	@keyframes slide-in-left {
+		from {
+			opacity: 0;
+			translate: -3rem 0;
+		}
+	}
+	@keyframes slide-in-right {
+		from {
+			opacity: 0;
+			translate: 3rem 0;
+		}
+	}
+
+	/* ---------- Work carousels ---------- */
+	.switcher {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-4);
+		margin-bottom: var(--space-4);
+		padding: 0;
+		border: 0;
+	}
+	/* The radios stay in the page for keyboard and screen readers; the labels
+	   are what you see and click. */
+	.switcher input {
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+	}
+	.switcher label {
+		padding-bottom: var(--space-1);
+		border-bottom: 2px solid transparent;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		cursor: pointer;
+	}
+	.switcher label:hover {
+		color: var(--ink);
+	}
+	.switcher input:checked + label {
+		color: var(--ink);
+		border-bottom-color: var(--accent);
+	}
+	.switcher input:focus-visible + label {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+	.count {
+		color: var(--accent);
+	}
+
+	/* Every panel shows by default. Where :has() works, only the panel for the
+	   checked radio does, so an old browser gets all three rows, not none. */
+	.panel + .panel {
+		margin-top: var(--space-5);
+	}
+	@supports selector(:has(*)) {
+		.panel {
+			display: none;
+		}
+		.panel + .panel {
+			margin-top: 0;
+		}
+		.work:has(#cat-websites:checked) .panel-websites,
+		.work:has(#cat-projects:checked) .panel-projects,
+		.work:has(#cat-case-studies:checked) .panel-case-studies {
+			display: block;
+		}
+	}
+
+	/* A row of cards that scrolls sideways and snaps to each card. The next
+	   card always peeks in at the edge, which is the cue to swipe. */
+	.carousel {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 82%;
+		gap: var(--space-4);
+		align-items: start;
+		margin: 0;
+		padding: 0 0 var(--space-3);
+		list-style: none;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: thin;
+		scrollbar-color: var(--rule) transparent;
+	}
+	.carousel > li {
+		min-width: 0;
+		scroll-snap-align: start;
+	}
 	@media (min-width: 40rem) {
-		.featured {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.carousel {
+			grid-auto-columns: 46%;
+		}
+	}
+	@media (min-width: 64rem) {
+		.carousel {
+			grid-auto-columns: 38%;
 		}
 	}
 	.more {
-		margin-top: var(--space-4);
+		margin-top: var(--space-3);
+	}
+
+	/* ---------- Skills ---------- */
+	.skills {
+		display: grid;
+		gap: var(--space-4) var(--space-5);
+	}
+	@media (min-width: 40rem) {
+		.skills {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.skills h3 {
+		margin-bottom: var(--space-2);
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	.skills ul {
+		display: grid;
+		gap: var(--space-1);
+		padding: 0;
+		list-style: none;
+	}
+	/* Small square bullets in the accent: sharp corners, like the rest. */
+	.skills li {
+		display: grid;
+		grid-template-columns: 0.4em 1fr;
+		gap: 0.75em;
+		align-items: baseline;
+	}
+	.skills li::before {
+		content: '';
+		width: 0.4em;
+		height: 0.4em;
+		background: var(--accent);
+		translate: 0 -0.15em;
 	}
 </style>

@@ -7,7 +7,8 @@ screenshot_alt: Screenshot of the Backblaze case study about the SM Studios arch
 client_type: Digital asset manager (staff)
 year: "2020–21"
 stack: [Apple Xsan, Nexsan, Archiware P5, Backblaze B2, Backblaze Fireball]
-featured: true
+featured: false
+category: staff
 summary: Moved 265 TB of a photographer's archive to cloud storage before consolidating two studios, so the move never risked the only copy.
 screenshot: ./sm-studios.png
 screenshot_mobile: ./sm-studios-mobile.png

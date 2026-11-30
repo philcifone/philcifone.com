@@ -6,9 +6,8 @@
 // a page without one falls back to the home page's image.
 export const ogPages: Record<string, { title: string; subtitle: string }> = {
 	index: {
-		title: 'Photographer & digital archivist.',
-		subtitle:
-			'Archives, storage and websites that keep the work of artists and small cultural organizations alive.',
+		title: 'Photographer & Digital Archivist.',
+		subtitle: 'Archive systems for artists’ studios and small cultural organizations.',
 	},
 	work: {
 		title: 'Work',

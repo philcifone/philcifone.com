@@ -10,6 +10,7 @@ client_type: Open-source tool
 year: "2026"
 stack: [Python, libvips]
 featured: true
+category: project
 summary: One Python script that makes a folder of scans, RAW files and TIFFs browsable in a web browser, with thumbnails and an image viewer. No database, server or account, and the pages open from a NAS, a USB drive or straight from disk.
 screenshot: ./staticarchive.png
 order: 8

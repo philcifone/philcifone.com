@@ -25,6 +25,11 @@ const work = defineCollection({
 			// A string, not a number, so ranges like "2023–present" work.
 			year: z.string(),
 			stack: z.array(z.string()).default([]),
+			// Which home-page carousel the card sits in: client and personal sites,
+			// tools and apps (projects), or a staff job (never shown on the home page).
+			category: z.enum(['website', 'project', 'staff']).default('website'),
+			// Shown in the home page carousels. Case studies there are the featured
+			// entries that have a markdown body.
 			featured: z.boolean().default(false),
 			summary: z.string(),
 			// Written by scripts/screenshot.mjs: 1440×900 desktop, 390×844 mobile.
