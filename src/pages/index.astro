@@ -3,33 +3,7 @@ import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkCard from '../components/WorkCard.astro';
 import { getWork, hasCaseStudy } from '../lib/work';
-import shuttersPhoto from '../assets/hero-shutters.webp';
-import housePhoto from '../assets/hero-house.jpg';
-
-// Hero photograph. Two candidates; flip HERO to switch.
-//   crop:     'none' shows the whole frame; 'low' shows a portrait whole on
-//             phones and crops it to 4:3 toward the bottom on wider screens
-//   showName: set "Phil Cifone" on the photo (it needs a pale patch at the top)
-//   overlay:  lay the headline and subhead on the photo's dark lower part,
-//             instead of under the photo
-const heroes = {
-	shutters: {
-		src: shuttersPhoto,
-		alt: 'Film photograph in violet tones: closed roll-up shutters under a pale brick wall, two white columns, and a long shadow across the empty street.',
-		crop: 'none',
-		showName: true,
-		overlay: false,
-	},
-	house: {
-		src: housePhoto,
-		alt: 'Film photograph at dusk: a lit two-storey brick house under a violet sky crossed by power lines, a dark tree on one side and an empty street in front.',
-		crop: 'low',
-		showName: false,
-		overlay: true,
-	},
-} as const;
-const HERO: keyof typeof heroes = 'house';
-const hero = heroes[HERO];
+import heroPhoto from '../assets/hero-house.jpg';
 
 // Home carousels: featured entries split by category, plus a tab of every
 // entry with a case study.
@@ -89,15 +63,13 @@ const skills = [
 ---
 
 <BaseLayout>
-	<!-- Hero: the photograph runs edge to edge on phones. The headline and
-	     subhead sit either on the photo (overlay) or under it. "Phil Cifone" can
-	     sit on the photo; it repeats the site title in the header, so screen
-	     readers skip it. -->
+	<!-- Hero: the photograph, edge to edge on phones, with the headline and
+	     subhead laid over the dark street at the bottom. -->
 	<section class="hero" aria-labelledby="intro-heading">
-		<div class:list={['hero-frame', `crop-${hero.crop}`, { overlay: hero.overlay }]}>
+		<div class="hero-frame">
 			<Picture
-				src={hero.src}
-				alt={hero.alt}
+				src={heroPhoto}
+				alt="Film photograph at dusk: a lit two-storey brick house under a violet sky crossed by power lines, a dark tree on one side and an empty street in front."
 				formats={['avif']}
 				fallbackFormat="webp"
 				widths={[480, 800, 1200, 1600]}
@@ -105,7 +77,6 @@ const skills = [
 				loading="eager"
 				fetchpriority="high"
 			/>
-			{hero.showName && <p class="hero-name" aria-hidden="true">Phil Cifone</p>}
 			<div class="hero-copy">
 				<h1 id="intro-heading">Photographer &amp; Digital Archivist.</h1>
 				<p class="subhead">Archive systems for artists’ studios and small cultural organizations.</p>
@@ -209,105 +180,68 @@ const skills = [
 	}
 
 	/* ---------- Hero ----------
-	   Anything that lies on the photo shares its grid cell (1 / 1). The name is
-	   sized in container units (cqi = 1% of the frame's width), so it scales
-	   with the photo and stays on the pale wall at every width. */
+	   The photo and the copy share one grid cell (1 / 1), so the copy lies on
+	   the photo. Padding is in container units (cqi = 1% of the frame's
+	   width), so the copy keeps its place on the street at every width. */
 	.hero-frame {
 		display: grid;
 		container-type: inline-size;
 	}
 	.hero-frame > :global(picture),
-	.hero-name {
+	.hero-copy {
 		grid-area: 1 / 1;
 	}
 	.hero-frame :global(img) {
 		width: 100%;
 	}
-	/* A portrait: whole on phones; on wider screens a 4:3 crop that keeps the
-	   house and gives the empty street below it room for the copy. */
-	@media (min-width: 40rem) {
-		.crop-low :global(img) {
-			aspect-ratio: 4 / 3;
-			object-fit: cover;
-			object-position: 50% 68%;
-		}
-	}
 
-	/* Phones: edge to edge. The negative margins cancel the page gutter and the
-	   gap under the header. */
+	/* Phones: the whole portrait frame, edge to edge. The negative margins
+	   cancel the page gutter and the gap under the header. */
 	@media (max-width: 39.99rem) {
 		.hero-frame {
 			margin-inline: calc(-1 * var(--gutter));
 			margin-top: calc(-1 * var(--space-5));
 		}
 	}
-
-	.hero-name {
-		align-self: start;
-		padding: 4cqi 5cqi 0;
-		font-size: 9cqi;
-		line-height: 1;
-		/* Fixed ink in both themes: the wall is pale either way. A soft shadow
-		   lifts it off the brick. */
-		color: #1d2021;
-		text-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
-	}
+	/* Wider screens: a 4:3 crop that keeps the house and gives the empty
+	   street below it room for the copy. */
 	@media (min-width: 40rem) {
-		.hero-name {
-			padding: 3.5cqi 4cqi 0;
-			font-size: 6.5cqi;
+		.hero-frame :global(img) {
+			aspect-ratio: 4 / 3;
+			object-fit: cover;
+			object-position: 50% 68%;
 		}
 	}
 
-	/* Copy under the photo (no overlay). On phones the frame bleeds to the
-	   screen edges, so the copy brings the page gutter back. */
+	/* The copy: pinned to the bottom, light type over a gradient that darkens
+	   the street just enough for contrast. Fixed colours, not theme tokens,
+	   because the photo is the same in both themes. */
 	.hero-copy {
-		padding-top: var(--space-4);
-	}
-	@media (max-width: 39.99rem) {
-		.hero-copy {
-			padding-inline: var(--gutter);
-		}
-	}
-	.subhead {
-		margin-top: var(--space-2);
-		font-size: var(--step-2);
-		line-height: 1.3;
-		color: var(--muted);
-		text-wrap: balance;
-	}
-
-	/* Copy on the photo: pinned to the bottom, light type over a gradient that
-	   darkens the street just enough for contrast. Fixed colours, not theme
-	   tokens, because the photo is the same in both themes. */
-	.overlay .hero-copy {
-		grid-area: 1 / 1;
 		align-self: end;
-		padding: 24cqi 5cqi 6cqi;
+		padding: 24cqi 5cqi 5cqi;
 		background: linear-gradient(to bottom, rgb(29 32 33 / 0), rgb(29 32 33 / 0.6));
 	}
-	.overlay h1 {
+	.hero h1 {
 		color: #fbf1c7; /* gruvbox light0 */
 		text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
 	}
-	.overlay .subhead {
+	.subhead {
+		margin-top: var(--space-2);
+		/* Phones: the street is only the bottom third of the frame, so the
+		   subhead is a size down to keep the block below the house. */
+		font-size: var(--step-1);
+		line-height: 1.35;
 		color: #d5c4a1; /* gruvbox light2 */
 		text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-	}
-	/* Phones: the street is only the bottom third of the frame, so the subhead
-	   steps down a size to keep the block below the house. */
-	@media (max-width: 39.99rem) {
-		.overlay .hero-copy {
-			padding-bottom: 5cqi;
-		}
-		.overlay .subhead {
-			font-size: var(--step-1);
-			line-height: 1.35;
-		}
+		text-wrap: balance;
 	}
 	@media (min-width: 40rem) {
-		.overlay .hero-copy {
+		.hero-copy {
 			padding: 16cqi 4cqi 4cqi;
+		}
+		.subhead {
+			font-size: var(--step-2);
+			line-height: 1.3;
 		}
 	}
 
