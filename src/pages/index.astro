@@ -308,6 +308,12 @@ const skills = [
 		@supports (animation-timeline: view()) {
 			.services li {
 				animation: slide-in-left linear both;
+			}
+			/* The timeline goes in its own rule, after the shorthand. In one rule the
+			   CSS minifier folds it into `animation: … view()`, which the spec
+			   doesn't allow (the shorthand can only reset the timeline), so Safari
+			   and every iOS browser dropped the whole declaration. */
+			.services > li {
 				animation-timeline: view();
 				animation-range: entry 10% cover 30%;
 			}
