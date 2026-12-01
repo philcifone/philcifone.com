@@ -6,6 +6,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { ogImagePath, ogPages, ogSlug } from '../lib/og';
 // The same files global.css loads, so Vite gives them the same hashed URLs.
 import youngSerif from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+import outfit from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import courierPrime from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2?url';
 
 interface Props {
@@ -35,9 +36,10 @@ const ogImageUrl = new URL(ogImage, Astro.site);
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="light dark" />
-		<!-- Fetch the two everyday fonts early, so text doesn't reflow when they
+		<!-- Fetch the everyday fonts early, so text doesn't reflow when they
 		     swap in (Lighthouse counts that as layout shift). -->
 		<link rel="preload" href={youngSerif} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={outfit} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={courierPrime} as="font" type="font/woff2" crossorigin />
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />

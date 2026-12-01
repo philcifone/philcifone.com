@@ -15,6 +15,7 @@
 	--muted: #5a524c; /* captions, metadata */
 	--rule: #d5c4a1; /* hairlines, frames */
 	--accent: #79740e; /* gruvbox faded green: links, focus */
+	--accent-ink: #fbf8f1; /* text on an accent fill (the active nav tab) */
 	--frame-fill: #f2ede1; /* empty screenshot frames */
 
 	/* Film rebate around project screenshots: the dark edge of a negative on
@@ -23,8 +24,10 @@
 	--film-ink: #d5c4a1; /* edge-print text, 9.6:1 on --film */
 	--film-accent: #b8bb26; /* frame numbers, 7.9:1 on --film */
 
-	/* Type */
-	--font-text: 'Young Serif', Georgia, 'Times New Roman', serif;
+	/* Type: the family shared with glitchRx. Young Serif for headings, Outfit
+	   for text, Courier Prime for metadata and code. */
+	--font-heading: 'Young Serif', Georgia, 'Times New Roman', serif;
+	--font-text: 'Outfit Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
 	--font-mono: 'Courier Prime', 'Courier New', Courier, monospace;
 
 	/* Fluid scale: min at ~360px wide, max at ~1200px */
@@ -60,6 +63,7 @@
 		--muted: #a89984;
 		--rule: #504945;
 		--accent: #98971a;
+		--accent-ink: #1d2021;
 		--frame-fill: #282828;
 		--film: #121314; /* a shade darker than the page, edged by --rule */
 	}
