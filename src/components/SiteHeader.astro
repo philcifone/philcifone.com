@@ -23,8 +23,9 @@ const links = [
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => path.startsWith(href);
 
-// Sizes in px: a 52 px bar, the tabs reaching 4 px below it.
-const DEPTH = 56;
+// Sizes in px: a 44 px bar, the tabs reaching 4 px below it (was 52/56; the family
+// went shorter on 2026-12-01 so the tabs are less tall).
+const DEPTH = 48;
 // One curve: foot at the left (x = 0), rising to the top edge at x = s + 1.
 // The box is one pixel wider than the curve and overlaps the flat block, so
 // no seam shows. Mirrored with scaleX(-1) for the other side.
@@ -74,8 +75,8 @@ const nameSmall = svg(NAME_SMALL);
 
 <style>
 	.top {
-		--bar: 52px;
-		--depth: 56px;
+		--bar: 44px;
+		--depth: 48px;
 		--name-w: 172px; /* the name tab, its curve included */
 		--curve: 49.2px; /* the name tab's curve */
 		--page-curve: 40px; /* the run of the page tab's side curves */
