@@ -255,12 +255,17 @@ const nameSmall = svg(NAME_SMALL);
 	}
 
 	/* Phones: a narrower name tab with the shorter curve and a smaller name,
-	   as glitchRx does at its smallest width, so four links still fit. */
+	   as glitchRx does at its smallest width. The links spread evenly across
+	   the bar, and the green tab gets slimmer (less padding) as the screen
+	   narrows, so its curves keep their length and bend naturally instead of
+	   being squeezed. The nav keeps a curve's width at each end, so the
+	   first and last tabs' curves stay on screen. */
 	@media (max-width: 39.99rem) {
 		.top {
 			--name-w: 128px;
 			--curve: 28px;
-			--page-curve: 20px;
+			--page-curve: 24px;
+			--link-pad: 6px;
 			font-size: 0.9rem;
 		}
 		.name .big {
@@ -272,52 +277,44 @@ const nameSmall = svg(NAME_SMALL);
 		.name {
 			font-size: 1rem;
 		}
-		/* Room either side for the page tab's curves, and on the right so the
-		   last link's curve stays on screen. */
 		nav {
-			padding-right: 22px;
+			padding-inline: calc(var(--page-curve) - 6px) var(--page-curve);
 		}
 		ul {
-			gap: 8px;
+			flex: 1;
+			justify-content: space-between;
+			/* The words sit halfway down the tab, where a curve is only about
+			   half its run out from the tab, so a gap of half a curve plus a
+			   little clears it. */
+			gap: calc(var(--page-curve) / 2 + 4px);
 		}
 		nav a {
-			padding-inline: 7px;
+			padding-inline: 3px;
+		}
+		nav a[aria-current='page'] {
+			padding-inline: var(--link-pad);
 		}
 	}
-	@media (max-width: 379px) {
+	@media (max-width: 399px) {
 		.top {
 			--name-w: 112px;
-			--page-curve: 15px;
+			--page-curve: 20px;
+			--link-pad: 4px;
 			font-size: 0.84rem;
 		}
 		.name {
 			font-size: 0.92rem;
 		}
-		nav {
-			padding-right: 16px;
-		}
-		ul {
-			gap: 5px;
-		}
-		nav a {
-			padding-inline: 5px;
-		}
 	}
-	/* The narrowest phones (320 px): tighter still, so Contact's curve stays
-	   on screen. */
-	@media (max-width: 339px) {
+	@media (max-width: 355px) {
 		.top {
-			--name-w: 106px;
+			--name-w: 98px;
+			--page-curve: 17px;
+			--link-pad: 3px;
 			font-size: 0.8rem;
 		}
 		.name {
-			font-size: 0.88rem;
-		}
-		ul {
-			gap: 3px;
-		}
-		nav a {
-			padding-inline: 4px;
+			font-size: 0.86rem;
 		}
 	}
 </style>
