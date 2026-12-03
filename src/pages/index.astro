@@ -392,6 +392,13 @@ const skills = [
 		.work:has(#cat-case-studies:checked) .panel-case-studies {
 			display: block;
 		}
+		@supports selector(::scroll-marker) {
+			.work:has(#cat-websites:checked) .panel-websites,
+			.work:has(#cat-projects:checked) .panel-projects,
+			.work:has(#cat-case-studies:checked) .panel-case-studies {
+				display: grid;
+			}
+		}
 	}
 
 	/* A row of cards that scrolls sideways and snaps to each card. The next
@@ -427,6 +434,89 @@ const skills = [
 	}
 	.more {
 		margin-top: var(--space-3);
+	}
+
+	/* Arrows and dots, in CSS only (no JavaScript on this site). Browsers with
+	   CSS carousels (Chrome and Edge 135+) draw a prev/next arrow and one dot
+	   per card; the dot for the card in view turns green. The arrows and the
+	   dots group are laid out as siblings of the row, so the panel's grid
+	   puts them on a line under it: dots at the left, arrows at the right.
+	   Everywhere else the row just swipes, as before. */
+	@supports selector(::scroll-marker) {
+		/* Display is left to the switcher's rules above (grid for the shown
+		   panel, none for the rest); this only sets up the grid. */
+		.panel {
+			grid-template-columns: 1fr auto auto;
+			grid-template-areas:
+				'row row row'
+				'dots prev next';
+			align-items: center;
+			column-gap: var(--space-2);
+		}
+		.carousel {
+			grid-area: row;
+			scroll-marker-group: after;
+			scrollbar-width: none;
+		}
+		.carousel::scroll-marker-group {
+			grid-area: dots;
+			display: flex;
+			gap: 10px;
+			padding-block: var(--space-2);
+		}
+		.carousel > li::scroll-marker {
+			content: '';
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--rule);
+			transition: background-color 0.2s, width 0.2s;
+		}
+		.carousel > li::scroll-marker:target-current {
+			width: 22px;
+			border-radius: 4px;
+			background: var(--accent);
+		}
+		.carousel > li::scroll-marker:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 3px;
+		}
+		.carousel::scroll-button(*) {
+			display: grid;
+			place-items: center;
+			width: 40px;
+			height: 40px;
+			border: var(--hairline);
+			border-radius: 50%;
+			background: transparent;
+			color: var(--ink);
+			font: inherit;
+			font-size: 1.1rem;
+			cursor: pointer;
+			transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+		}
+		.carousel::scroll-button(*):hover:not(:disabled) {
+			border-color: var(--accent);
+			background: var(--accent);
+			color: var(--accent-ink);
+		}
+		.carousel::scroll-button(*):focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+		.carousel::scroll-button(*):disabled {
+			opacity: 0.3;
+			cursor: default;
+		}
+		/* The text after the slash is what screen readers announce. */
+		.carousel::scroll-button(left) {
+			grid-area: prev;
+			content: '←' / 'Previous';
+		}
+		.carousel::scroll-button(right) {
+			grid-area: next;
+			content: '→' / 'Next';
+		}
 	}
 
 	/* ---------- Skills ---------- */
